@@ -330,6 +330,21 @@ a {
 .site-nav ul a[data-on="true"] {
   color: var(--color-clay);
 }
+/* EN / ES language switch — a small outlined pill at the end of the nav links. */
+.site-nav ul a.lang-switch {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+.site-nav ul a.lang-switch::after { display: none; }
+.site-nav ul a.lang-switch:hover {
+  border-color: var(--color-clay);
+  color: var(--color-clay);
+}
 .nav-status {
   display: flex;
   align-items: center;
