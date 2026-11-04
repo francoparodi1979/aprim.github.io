@@ -216,7 +216,7 @@ const T = {
     s3tag: "En palabras sencillas",
     ready: "◈ Cuando usted esté listo",
     ctaH: <>Empiece con una <em>conversación.</em></>,
-    ctaBody: `Unos 20 minutos por teléfono. Sin compromisos, sin formularios de
+    ctaBody: `Unos 20 minutos por teléfono, en español con el Dr. Parodi. Sin compromisos, sin formularios de
             consentimiento, sin papeleo. Usted sabrá si algún estudio es adecuado
             para usted, y nosotros sabremos cómo ayudarle.`,
     call: "Llame a un coordinador →",

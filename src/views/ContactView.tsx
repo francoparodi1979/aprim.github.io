@@ -53,10 +53,10 @@ const T = {
   es: {
     crumb: "Inicio / Contacto",
     h1: <>Todo empieza con una <em>conversación.</em></>,
-    lede: `Envíenos sus datos y un coordinador se comunicará con usted dentro
-              de un día hábil, o si prefiere, llámenos directamente. Le atiende
-              una persona real, sin menús automáticos.`,
-    callCoord: "Llame a un coordinador",
+    lede: `Envíenos sus datos y nos comunicaremos con usted dentro de un día
+              hábil, o si prefiere, llámenos directamente y pida hablar con el
+              Dr. Parodi, quien atiende personalmente las llamadas en español.`,
+    callCoord: "En español: pida al Dr. Parodi",
     days: "Lun–Vie",
     hours: "9 a.m. – 5 p.m. ET",
     reply: "Respuesta a mensajes",
@@ -64,8 +64,8 @@ const T = {
     s1: "§ 01 / Contáctenos",
     s1h: <>Tres formas <em>directas.</em></>,
     byPhone: "Por teléfono",
-    byPhoneBody: `Le atiende un coordinador el mismo día, todos los días que
-                abrimos. Si le contesta el buzón de voz, le devolvemos la llamada
+    byPhoneBody: `Para atención en español, pida hablar con el Dr. Parodi: él le
+                atenderá personalmente. Si le contesta el buzón de voz, le devolvemos la llamada
                 el siguiente día hábil. Fax: (586) 210-0380.`,
     inPerson: "En persona",
     inPersonBody: `Nuestro centro de investigación atiende con cita previa en

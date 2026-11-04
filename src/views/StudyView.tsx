@@ -57,7 +57,7 @@ const T = {
     hUpcoming: <>¿Quiere ser de los <em>primeros?</em></>,
     hOther: <>Únase a <em>la lista.</em></>,
     pRecruiting:
-      "Un coordinador puede decírselo en una breve llamada, o envíenos sus datos y nosotros le llamamos.",
+      "Llámenos y pida hablar con el Dr. Parodi, quien le atenderá en español, o envíenos sus datos y nosotros le llamamos.",
     pUpcoming:
       "Este estudio todavía no ha comenzado a inscribir participantes en nuestro centro. Déjenos sus datos y un coordinador se comunicará con usted cuando se abra.",
     pClosed:

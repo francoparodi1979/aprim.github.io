@@ -43,7 +43,8 @@ const AUTORESPONSE_ES =
   "Gracias por comunicarse con Veritas Clinical Research. Recibimos su " +
   "mensaje y un coordinador de estudios se comunicará con usted dentro de un " +
   "día hábil. Si su consulta es urgente, llámenos al (586) 210-0330, de lunes " +
-  "a viernes de 9 a.m. a 5 p.m. (hora del Este). Por favor, no envíe por correo " +
+  "a viernes de 9 a.m. a 5 p.m. (hora del Este), y pida hablar con el Dr. " +
+  "Parodi, quien atiende personalmente las llamadas en español. Por favor, no envíe por correo " +
   "electrónico datos médicos como diagnósticos, medicamentos o resultados de " +
   "exámenes; los revisaremos con usted por teléfono. Veritas Clinical " +
   "Research, Madison Heights y Warren, Michigan. veritasclinical.org";
