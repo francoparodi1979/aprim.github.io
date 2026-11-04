@@ -19,7 +19,7 @@ export const CAPABILITIES = [
     label: "Specimen",
     title: "Specimen processing & shipping",
     desc: "Central lab processing · on-site -80°C freezer · courier chain",
-    have: "Sponsor-qualified for oncology-grade chain of custody",
+    have: "Documented chain of custody",
   },
   {
     label: "Systems",
