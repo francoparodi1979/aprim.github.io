@@ -14,7 +14,11 @@
  * reported but left alone.
  *
  * Study detail pages (src/content/studies/*.mdx) with a matching `nctId` get
- * their frontmatter `status:` updated too.
+ * their frontmatter `status:` updated too, and their "Status at Veritas"
+ * section rewritten — in English and in the matching Spanish page
+ * (src/content/studies/es/, "Estado en Veritas") — so both languages always
+ * say the same thing. The Spanish page's sourceHash stamp is refreshed so the
+ * pre-build translation check passes.
  *
  * Output: writes a Markdown summary to $SYNC_SUMMARY (default
  * trial-sync-summary.md) and prints `changed=true|false` for GitHub Actions.
@@ -22,8 +26,10 @@
  * Testing without network: set SYNC_MOCK to a JSON file mapping
  * NCT IDs to registry statuses, e.g. {"NCT06208306": "COMPLETED"}.
  */
-import { readFileSync, writeFileSync, readdirSync, appendFileSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, appendFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
+
+import { englishHash, setStatusSection, stampSourceHash } from "./translations.mjs";
 
 const PORTFOLIO = "src/lib/content/portfolio.ts";
 const STUDIES_DIR = "src/content/studies";
@@ -117,15 +123,26 @@ for (const e of entries) {
 
 if (changes.length) {
   writeFileSync(PORTFOLIO, src);
-  // Keep study detail pages in step.
+  // Keep study detail pages in step — English and Spanish together.
   for (const file of readdirSync(STUDIES_DIR).filter((f) => f.endsWith(".mdx"))) {
     const path = join(STUDIES_DIR, file);
+    const esPath = join(STUDIES_DIR, "es", file);
     let mdx = readFileSync(path, "utf8");
+    let es = existsSync(esPath) ? readFileSync(esPath, "utf8") : null;
+    let touched = false;
     for (const c of changes) {
       if (!mdx.includes(`nctId: "${c.nct}"`) || !MDX_STATUS[c.to]) continue;
       mdx = mdx.replace(/^status: \w+$/m, `status: ${MDX_STATUS[c.to]}`);
+      mdx = setStatusSection(mdx, "en", MDX_STATUS[c.to]);
+      if (es !== null) es = setStatusSection(es, "es", MDX_STATUS[c.to]);
+      c.pages = es !== null ? `${path} and ${esPath}` : path;
+      touched = true;
     }
     writeFileSync(path, mdx);
+    if (touched && es !== null) {
+      writeFileSync(esPath, es);
+      stampSourceHash(esPath, englishHash(mdx));
+    }
   }
 }
 
@@ -135,6 +152,13 @@ if (changes.length) {
   for (const c of changes) {
     lines.push(`- **${c.title}** ([${c.nct}](https://clinicaltrials.gov/study/${c.nct})): ${LABEL[c.from]} → **${LABEL[c.to]}**`);
   }
+  lines.push(
+    "",
+    "The status badge and the \"Status at Veritas\" section were updated on both the English and Spanish (/es/) study pages. " +
+      "If a page has other wording that no longer fits (e.g. \"Who can participate\" on a study that has closed), ask for it to be updated in both languages:",
+    "",
+    ...changes.map((c) => `- ${c.pages ?? "(no study page)"}`),
+  );
 }
 if (notes.length) {
   if (lines.length) lines.push("");

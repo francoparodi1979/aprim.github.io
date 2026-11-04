@@ -134,6 +134,8 @@ export const STUDY_STATUS_LABEL_ES: Record<StudyFrontmatter["status"], string> =
  * (which only edits the English MDX) keeps both languages correct.
  */
 const studyEsSchema = z.object({
+  /** Fingerprint of the English text this was translated from (scripts/check-translations.mjs). */
+  sourceHash: z.string().optional(),
   title: z.string().min(1),
   shortSummary: z.string().min(1),
 });
