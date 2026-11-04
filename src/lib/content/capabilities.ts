@@ -53,7 +53,7 @@ export const CAPABILITIES_ES = [
     label: "Muestras",
     title: "Procesamiento y envío de muestras",
     desc: "Procesamiento para laboratorio central · congelador de -80 °C en el centro · cadena de mensajería",
-    have: "Cadena de custodia calificada por patrocinadores a nivel oncológico",
+    have: "Cadena de custodia documentada",
   },
   {
     label: "Sistemas",
