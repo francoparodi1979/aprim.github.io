@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: {
-    default: "Veritas Clinical Research · Estudios clínicos pulmonares en Madison Heights, MI",
+    // absolute: the root layout's "%s · Veritas Clinical Research" template
+    // would otherwise be applied to this default too.
+    absolute: "Veritas Clinical Research · Estudios clínicos pulmonares en Madison Heights, MI",
     template: "%s · Veritas Clinical Research",
   },
   description:

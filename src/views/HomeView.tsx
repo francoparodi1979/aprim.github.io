@@ -477,43 +477,14 @@ export function HomeView({ lang }: { lang: Lang }) {
           <p>{t.journeyBody}</p>
         </div>
         <div className="timeline">
-          <div className="node">
-            <div className="dot">i</div>
-            <h4>Conversation, not commitment</h4>
-            <p>
-              A call of about 20 minutes with a Veritas Clinical Research coordinator. We describe the trial,
-              you describe your story, and we check whether there&apos;s a
-              mutual fit.
-            </p>
-            <div className="dur">Day 01</div>
-          </div>
-          <div className="node">
-            <div className="dot">ii</div>
-            <h4>Screening visit</h4>
-            <p>
-              Spirometry, bloodwork, medication review. You leave with a full
-              copy of your pulmonary workup — whether you enroll or not.
-            </p>
-            <div className="dur">Week 01</div>
-          </div>
-          <div className="node">
-            <div className="dot">iii</div>
-            <h4>Treatment phase</h4>
-            <p>
-              Regular visits on a predictable cadence. Our coordinator is one
-              text away, every weekday.
-            </p>
-            <div className="dur">Weeks 02–48</div>
-          </div>
-          <div className="node">
-            <div className="dot">iv</div>
-            <h4>Long-term follow-up</h4>
-            <p>
-              Optional annual visits up to five years, so the science — and
-              your health — keeps moving forward together.
-            </p>
-            <div className="dur">Years 1–5</div>
-          </div>
+          {t.nodes.map((n) => (
+            <div className="node" key={n.dot}>
+              <div className="dot">{n.dot}</div>
+              <h4>{n.h}</h4>
+              <p>{n.p}</p>
+              <div className="dur">{n.dur}</div>
+            </div>
+          ))}
         </div>
       </section>
 
