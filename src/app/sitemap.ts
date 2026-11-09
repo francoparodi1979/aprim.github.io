@@ -38,5 +38,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...studyRoutes];
+  // Spanish mirror of the patient-facing pages (see src/lib/i18n.ts).
+  const spanishRoutes: MetadataRoute.Sitemap = [
+    "/es/",
+    "/es/about/",
+    "/es/patients/",
+    "/es/contact/",
+    ...studies.map((s) => `/es/studies/${s.slug}/`),
+  ].map((path) => ({
+    url: `${base}${path}`,
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: path === "/es/" ? 0.9 : 0.7,
+  }));
+
+  return [...staticRoutes, ...studyRoutes, ...spanishRoutes];
 }

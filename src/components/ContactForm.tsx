@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import type { Lang } from "@/lib/i18n";
+
 // FormSubmit delivers each submission by email to the Veritas "contact@"
 // shared mailbox in Microsoft 365. The address is assembled at runtime and
 // the form has no static `action`, so it never appears in the page HTML —
@@ -35,6 +37,68 @@ const AUTORESPONSE =
   "with you by phone. Veritas Clinical Research, Madison Heights and Warren, " +
   "Michigan. veritasclinical.org";
 
+// Spanish-page submissions get a Spanish confirmation and a subject line that
+// tells the team to reply in Spanish.
+const AUTORESPONSE_ES =
+  "Gracias por comunicarse con Veritas Clinical Research. Recibimos su " +
+  "mensaje y un coordinador de estudios se comunicará con usted dentro de un " +
+  "día hábil. Si su consulta es urgente, llámenos al (586) 210-0330, de lunes " +
+  "a viernes de 9 a.m. a 5 p.m. (hora del Este), y pida hablar con el Dr. " +
+  "Parodi, quien atiende personalmente las llamadas en español. Por favor, no envíe por correo " +
+  "electrónico datos médicos como diagnósticos, medicamentos o resultados de " +
+  "exámenes; los revisaremos con usted por teléfono. Veritas Clinical " +
+  "Research, Madison Heights y Warren, Michigan. veritasclinical.org";
+
+const T = {
+  en: {
+    subject: "New inquiry — veritasclinical.org",
+    autoresponse: AUTORESPONSE,
+    doneTitle: "Message received.",
+    doneBody: <>Thank you — a coordinator will get back to you within one business
+          day. If it&apos;s time-sensitive, call us at{" "}</>,
+    noscript: "This form needs JavaScript. Please call us at (586) 210-0330 instead.",
+    name: "Full name *",
+    namePh: "Jane Doe",
+    email: "Email *",
+    emailPh: "jane@example.com",
+    phone: "Phone *",
+    message: "Message (optional)",
+    messagePh:
+      "Questions, availability, which study you're interested in, or how you heard about us.",
+    note: <>Please don&apos;t include medical details here — diagnoses, medications,
+        or test results. Those belong in a phone conversation with a
+        coordinator, not a web form.</>,
+    error: <>Something went wrong sending your message. Please try again, or call
+          us at{" "}</>,
+    sending: "Sending…",
+    send: "Send message →",
+  },
+  es: {
+    subject: "Nueva consulta EN ESPAÑOL — veritasclinical.org",
+    autoresponse: AUTORESPONSE_ES,
+    doneTitle: "Mensaje recibido.",
+    doneBody: <>Gracias. Un coordinador se comunicará con usted dentro de un día
+          hábil. Si es urgente, llámenos al{" "}</>,
+    noscript:
+      "Este formulario necesita JavaScript. Por favor, llámenos al (586) 210-0330.",
+    name: "Nombre completo *",
+    namePh: "María Pérez",
+    email: "Correo electrónico *",
+    emailPh: "maria@ejemplo.com",
+    phone: "Teléfono *",
+    message: "Mensaje (opcional)",
+    messagePh:
+      "Preguntas, su disponibilidad, el estudio que le interesa o cómo supo de nosotros.",
+    note: <>Por favor, no incluya datos médicos aquí (diagnósticos, medicamentos
+        o resultados de exámenes). Eso lo conversamos por teléfono con un
+        coordinador, no en un formulario web.</>,
+    error: <>Hubo un problema al enviar su mensaje. Inténtelo de nuevo o
+          llámenos al{" "}</>,
+    sending: "Enviando…",
+    send: "Enviar mensaje →",
+  },
+};
+
 type FormStatus = "idle" | "submitting" | "success" | "error";
 
 /**
@@ -43,7 +107,8 @@ type FormStatus = "idle" | "submitting" | "success" | "error";
  * remain so the form still works if JavaScript is unavailable (FormSubmit
  * then shows its own hosted thank-you page).
  */
-export function ContactForm() {
+export function ContactForm({ lang = "en" }: { lang?: Lang }) {
+  const t = T[lang];
   const [status, setStatus] = useState<FormStatus>("idle");
   const doneHeadingRef = useRef<HTMLHeadingElement>(null);
   const shownAtRef = useRef<number>(0);
@@ -101,11 +166,10 @@ export function ContactForm() {
           ◈
         </div>
         <h4 ref={doneHeadingRef} tabIndex={-1}>
-          Message received.
+          {t.doneTitle}
         </h4>
         <p>
-          Thank you — a coordinator will get back to you within one business
-          day. If it&apos;s time-sensitive, call us at{" "}
+          {t.doneBody}
           <a href="tel:+15862100330">(586) 210-0330</a>.
         </p>
       </div>
@@ -116,19 +180,19 @@ export function ContactForm() {
     <form className="cform" onSubmit={handleSubmit}>
       <noscript>
         <p className="cform-error">
-          This form needs JavaScript. Please call us at (586) 210-0330 instead.
+          {t.noscript}
         </p>
       </noscript>
       {/* FormSubmit metadata */}
       <input
         type="hidden"
         name="_subject"
-        value="New inquiry — veritasclinical.org"
+        value={t.subject}
       />
       <input type="hidden" name="_captcha" value="false" />
       <input type="hidden" name="_template" value="table" />
       {/* Automatic confirmation emailed to the visitor's address (the "email" field). */}
-      <input type="hidden" name="_autoresponse" value={AUTORESPONSE} />
+      <input type="hidden" name="_autoresponse" value={t.autoresponse} />
       {/* Server-side spam phrases — FormSubmit discards matching submissions. */}
       <input type="hidden" name="_blacklist" value={BLACKLIST} />
       {/* Honeypot: hidden from humans; bots that fill it are dropped. */}
@@ -151,31 +215,31 @@ export function ContactForm() {
 
       <div className="cform-row">
         <label className="cform-field">
-          <span>Full name *</span>
+          <span>{t.name}</span>
           <input
             type="text"
             name="name"
             required
             maxLength={120}
             autoComplete="name"
-            placeholder="Jane Doe"
+            placeholder={t.namePh}
           />
         </label>
         <label className="cform-field">
-          <span>Email *</span>
+          <span>{t.email}</span>
           <input
             type="email"
             name="email"
             required
             maxLength={200}
             autoComplete="email"
-            placeholder="jane@example.com"
+            placeholder={t.emailPh}
           />
         </label>
       </div>
 
       <label className="cform-field">
-        <span>Phone *</span>
+        <span>{t.phone}</span>
         <input
           type="tel"
           name="phone"
@@ -187,25 +251,22 @@ export function ContactForm() {
       </label>
 
       <label className="cform-field">
-        <span>Message (optional)</span>
+        <span>{t.message}</span>
         <textarea
           name="message"
           rows={4}
           maxLength={2000}
-          placeholder="Questions, availability, which study you're interested in, or how you heard about us."
+          placeholder={t.messagePh}
         />
       </label>
 
       <p className="cform-note">
-        Please don&apos;t include medical details here — diagnoses, medications,
-        or test results. Those belong in a phone conversation with a
-        coordinator, not a web form.
+        {t.note}
       </p>
 
       {status === "error" && (
         <p className="cform-error" role="alert">
-          Something went wrong sending your message. Please try again, or call
-          us at <a href="tel:+15862100330">(586) 210-0330</a>.
+          {t.error}<a href="tel:+15862100330">(586) 210-0330</a>.
         </p>
       )}
 
@@ -214,7 +275,7 @@ export function ContactForm() {
         type="submit"
         disabled={status === "submitting"}
       >
-        <span>{status === "submitting" ? "Sending…" : "Send message →"}</span>
+        <span>{status === "submitting" ? t.sending : t.send}</span>
       </button>
     </form>
   );

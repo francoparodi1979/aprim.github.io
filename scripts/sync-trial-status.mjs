@@ -6,7 +6,7 @@
  * overall status in the ClinicalTrials.gov v2 API, and updates the site's
  * `status:` when the registry shows the trial has moved FORWARD:
  *
- *   recruiting/upcoming → active → completed | terminated
+ *   recruiting/upcoming → active ⇄ paused (sponsor hold) → completed | terminated
  *
  * It never sets a trial to "recruiting" (or back to an earlier stage): whether
  * Veritas is enrolling is a site decision, and the global registry often still
@@ -14,7 +14,11 @@
  * reported but left alone.
  *
  * Study detail pages (src/content/studies/*.mdx) with a matching `nctId` get
- * their frontmatter `status:` updated too.
+ * their frontmatter `status:` updated too, and their "Status at Veritas"
+ * section rewritten — in English and in the matching Spanish page
+ * (src/content/studies/es/, "Estado en Veritas") — so both languages always
+ * say the same thing. The Spanish page's sourceHash stamp is refreshed so the
+ * pre-build translation check passes.
  *
  * Output: writes a Markdown summary to $SYNC_SUMMARY (default
  * trial-sync-summary.md) and prints `changed=true|false` for GitHub Actions.
@@ -22,32 +26,37 @@
  * Testing without network: set SYNC_MOCK to a JSON file mapping
  * NCT IDs to registry statuses, e.g. {"NCT06208306": "COMPLETED"}.
  */
-import { readFileSync, writeFileSync, readdirSync, appendFileSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, appendFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
+
+import { englishHash, setStatusSection, stampSourceHash } from "./translations.mjs";
 
 const PORTFOLIO = "src/lib/content/portfolio.ts";
 const STUDIES_DIR = "src/content/studies";
 const SUMMARY = process.env.SYNC_SUMMARY || "trial-sync-summary.md";
 
 // Registry status → site status. Statuses not listed (NOT_YET_RECRUITING,
-// SUSPENDED, UNKNOWN, WITHDRAWN…) are reported but never applied.
+// UNKNOWN, WITHDRAWN…) are reported but never applied.
 const FROM_REGISTRY = {
   RECRUITING: "recruiting",
   ENROLLING_BY_INVITATION: "active",
   ACTIVE_NOT_RECRUITING: "active",
+  SUSPENDED: "paused",
   COMPLETED: "completed",
   TERMINATED: "terminated",
 };
-const RANK = { recruiting: 0, upcoming: 1, active: 2, completed: 3, terminated: 3 };
+// "paused" shares a rank with "active": a sponsor hold and its lifting both sync.
+const RANK = { recruiting: 0, upcoming: 1, active: 2, paused: 2, completed: 3, terminated: 3 };
 const LABEL = {
   recruiting: "Recruiting",
   upcoming: "Not yet recruiting",
   active: "Active, not recruiting",
+  paused: "Paused by sponsor (suspended)",
   completed: "Completed",
   terminated: "Terminated",
 };
 // MDX study pages use a narrower status vocabulary.
-const MDX_STATUS = { active: "active", completed: "completed", terminated: "terminated" };
+const MDX_STATUS = { active: "active", paused: "paused", completed: "completed", terminated: "terminated" };
 
 const mock = process.env.SYNC_MOCK ? JSON.parse(readFileSync(process.env.SYNC_MOCK, "utf8")) : null;
 
@@ -97,7 +106,7 @@ for (const e of entries) {
     continue;
   }
   if (next === e.status) continue;
-  const forward = RANK[next] > RANK[e.status] || (RANK[next] === 3 && RANK[e.status] === 3);
+  const forward = RANK[next] > RANK[e.status] || (RANK[next] === RANK[e.status] && RANK[next] >= 2);
   if (!forward) {
     notes.push(
       `- ${e.nct} (${e.title}): registry says ${LABEL[next]}, site says ${LABEL[e.status]} — left unchanged (only moves forward automatically).`,
@@ -114,15 +123,26 @@ for (const e of entries) {
 
 if (changes.length) {
   writeFileSync(PORTFOLIO, src);
-  // Keep study detail pages in step.
+  // Keep study detail pages in step — English and Spanish together.
   for (const file of readdirSync(STUDIES_DIR).filter((f) => f.endsWith(".mdx"))) {
     const path = join(STUDIES_DIR, file);
+    const esPath = join(STUDIES_DIR, "es", file);
     let mdx = readFileSync(path, "utf8");
+    let es = existsSync(esPath) ? readFileSync(esPath, "utf8") : null;
+    let touched = false;
     for (const c of changes) {
       if (!mdx.includes(`nctId: "${c.nct}"`) || !MDX_STATUS[c.to]) continue;
       mdx = mdx.replace(/^status: \w+$/m, `status: ${MDX_STATUS[c.to]}`);
+      mdx = setStatusSection(mdx, "en", MDX_STATUS[c.to]);
+      if (es !== null) es = setStatusSection(es, "es", MDX_STATUS[c.to]);
+      c.pages = es !== null ? `${path} and ${esPath}` : path;
+      touched = true;
     }
     writeFileSync(path, mdx);
+    if (touched && es !== null) {
+      writeFileSync(esPath, es);
+      stampSourceHash(esPath, englishHash(mdx));
+    }
   }
 }
 
@@ -132,6 +152,13 @@ if (changes.length) {
   for (const c of changes) {
     lines.push(`- **${c.title}** ([${c.nct}](https://clinicaltrials.gov/study/${c.nct})): ${LABEL[c.from]} → **${LABEL[c.to]}**`);
   }
+  lines.push(
+    "",
+    "The status badge and the \"Status at Veritas\" section were updated on both the English and Spanish (/es/) study pages. " +
+      "If a page has other wording that no longer fits (e.g. \"Who can participate\" on a study that has closed), ask for it to be updated in both languages:",
+    "",
+    ...changes.map((c) => `- ${c.pages ?? "(no study page)"}`),
+  );
 }
 if (notes.length) {
   if (lines.length) lines.push("");

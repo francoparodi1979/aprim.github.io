@@ -38,7 +38,19 @@ Studies are MDX files in `src/content/studies/`. Frontmatter is validated by the
 
 When a study's status changes, update **both** the MDX frontmatter and the `PORTFOLIO` array in `src/lib/content/portfolio.ts`.
 
-Trial statuses are synced daily from ClinicalTrials.gov by `.github/workflows/sync-trial-status.yml` → `scripts/sync-trial-status.mjs`. It only moves trials forward (recruiting → active → completed/terminated), updates matching MDX frontmatter, pushes to `main`, triggers `deploy.yml`, and opens an issue listing the changes. Setting a trial to "recruiting" stays manual. Keep each trial's `status:` on its own line in `portfolio.ts` (the script edits it by regex). All trial counts on the site (home heading, about, sponsors) are computed from `PORTFOLIO` — never hardcode them.
+Trial statuses are synced daily from ClinicalTrials.gov by `.github/workflows/sync-trial-status.yml` → `scripts/sync-trial-status.mjs`. It only moves trials forward (recruiting → active ⇄ paused → completed/terminated; registry "Suspended" maps to "paused"), updates matching MDX frontmatter, pushes to `main`, triggers `deploy.yml`, and opens an issue listing the changes. Setting a trial to "recruiting" stays manual. Keep each trial's `status:` on its own line in `portfolio.ts` (the script edits it by regex). All trial counts on the site (home heading, about, sponsors) are computed from `PORTFOLIO` — never hardcode them.
+
+### Spanish version (/es/)
+
+Added Nov 2026. `src/lib/i18n.ts` defines `Lang` ("en" | "es"), `lp(lang, path)` for localized links, and `alternates()` for hreflang metadata. Home, about, patients, contact, and every study page have Spanish mirrors under `src/app/es/`; physician, sponsor, and legal pages are English-only and Spanish links fall back to them.
+
+- Page markup lives once in `src/views/*View.tsx`, each with a `T = { en, es }` copy object; `src/app/<page>/page.tsx` and `src/app/es/<page>/page.tsx` are thin wrappers. **Any copy change needs both the `en` and `es` entries.**
+- `SiteNav`, `SiteFooter`, and `ContactForm` take a `lang` prop. Spanish form submissions arrive with the subject "Nueva consulta EN ESPAÑOL" and get a Spanish autoresponse.
+- Spanish study pages: `src/content/studies/es/<slug>.mdx` holds only `title`, `shortSummary`, and body. Status, phase, NCT, and sponsor always come from the English MDX, so the daily status sync covers both languages. A new study needs a Spanish file too (without one, the Spanish page shows the English text with a note). If a study's English body text changes (e.g., its "Status at Veritas" section), update the Spanish file to match.
+- Spanish trial-card titles: `TITLE_ES` in `src/lib/content/portfolio-es.ts`, keyed by NCT — kept out of `portfolio.ts` so the sync script's regex edits are unaffected. Add an entry for every new trial.
+- **Every English change must also be made in Spanish** (owner's rule). Enforced: `npm run build` runs `scripts/check-translations.mjs` first, which stops the build (so nothing deploys) if an English study page has no Spanish file, if its text changed since the Spanish file was last stamped (`sourceHash`), or if a PORTFOLIO trial has no `TITLE_ES` entry. After updating a Spanish study file, run `node scripts/check-translations.mjs --stamp <slug>`.
+- The daily ClinicalTrials.gov sync updates both languages: it rewrites the "Status at Veritas" / "Estado en Veritas" section (standard wording in `scripts/translations.mjs`) on both pages and re-stamps the Spanish file. Other now-stale wording is listed in the issue it opens, for updating in both languages.
+- The root layout renders `<html lang="en">`; `src/app/es/layout.tsx` switches it to `es` with an inline script.
 
 ### Path alias
 

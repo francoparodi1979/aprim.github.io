@@ -44,7 +44,7 @@ export const STUDY_STATUS_LABEL: Record<StudyFrontmatter["status"], string> = {
   upcoming: "Not yet recruiting",
   enrolling_by_invitation: "By invitation",
   active: "Active · not recruiting",
-  paused: "Paused",
+  paused: "Paused by sponsor",
   completed: "Completed",
   terminated: "Terminated",
 };
@@ -114,4 +114,50 @@ export async function getStudiesByCondition(
 export async function getRecruitingStudies(): Promise<Study[]> {
   const all = await getAllStudies();
   return all.filter((s) => s.status === "recruiting");
+}
+
+/** Spanish label for each study-page status. */
+export const STUDY_STATUS_LABEL_ES: Record<StudyFrontmatter["status"], string> = {
+  recruiting: "Reclutando",
+  upcoming: "Aún no recluta",
+  enrolling_by_invitation: "Por invitación",
+  active: "Activo · no recluta",
+  paused: "En pausa",
+  completed: "Finalizado",
+  terminated: "Terminado",
+};
+
+/**
+ * Spanish study pages live in src/content/studies/es/<slug>.mdx and carry only
+ * the translated title, shortSummary, and body. Everything else — status,
+ * phase, NCT, sponsor — comes from the English file, so the daily status sync
+ * (which only edits the English MDX) keeps both languages correct.
+ */
+const studyEsSchema = z.object({
+  /** Fingerprint of the English text this was translated from (scripts/check-translations.mjs). */
+  sourceHash: z.string().optional(),
+  title: z.string().min(1),
+  shortSummary: z.string().min(1),
+});
+
+export async function getStudyEs(
+  slug: string
+): Promise<(Study & { translated: boolean }) | null> {
+  const base = await getStudyBySlug(slug);
+  if (!base) return null;
+  let raw: string;
+  try {
+    raw = await fs.readFile(path.join(STUDIES_DIR, "es", `${slug}.mdx`), "utf8");
+  } catch {
+    // No translation yet: show the English content.
+    return { ...base, translated: false };
+  }
+  const { data, content } = matter(raw);
+  const parsed = studyEsSchema.safeParse(data);
+  if (!parsed.success) {
+    throw new Error(
+      `Invalid frontmatter in es/${slug}.mdx: ${JSON.stringify(parsed.error.flatten().fieldErrors)}`
+    );
+  }
+  return { ...base, ...parsed.data, body: content, translated: true };
 }
