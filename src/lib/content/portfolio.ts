@@ -120,7 +120,7 @@ const TRIALS: Trial[] = [
     title: "Benralizumab airway remodeling study in severe eosinophilic asthma",
     phase: "Phase IV",
     condition: "Asthma",
-    status: "active",
+    status: "completed",
     href: "/studies/asthma-benralizumab-chinook",
   },
   {
