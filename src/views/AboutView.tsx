@@ -50,7 +50,7 @@ const HISTORY_EN = [
   {
     year: "20",
     em: "24",
-    note: "IPF and bronchiectasis programs join the portfolio as the first Phase 3 programs complete.",
+    note: "IPF and bronchiectasis programs join the portfolio as the first Phase III programs complete.",
   },
   {
     year: "20",
@@ -100,7 +100,7 @@ const HISTORY_ES = [
   {
     year: "20",
     em: "24",
-    note: "Se suman programas de fibrosis pulmonar idiopática y bronquiectasias, mientras finalizan los primeros programas de fase 3.",
+    note: "Se suman programas de fibrosis pulmonar idiopática y bronquiectasias, mientras finalizan los primeros programas de fase III.",
   },
   {
     year: "20",

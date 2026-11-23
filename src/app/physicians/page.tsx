@@ -53,7 +53,7 @@ export default function PhysiciansPage() {
           <div className="sh">
             <div className="num">§ 01 / How referrals work</div>
             <h2>
-              Three steps, <em>nothing</em> more.
+              Four steps, <em>nothing</em> more.
             </h2>
             <div className="tag">Or call (586) 210-0330</div>
           </div>
