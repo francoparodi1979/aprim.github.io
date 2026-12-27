@@ -71,10 +71,10 @@ export function SiteNav({
     <nav className="site-nav">
       <Link href={lp(lang, "/")} className="brand" aria-label={t.homeLabel}>
         <Image
-          src="/veritas-logo.png"
+          src="/veritas-logo-nav.webp"
           alt="Veritas Clinical Research"
-          width={744}
-          height={606}
+          width={298}
+          height={243}
           className="brand-logo"
           priority
         />

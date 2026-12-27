@@ -4,7 +4,7 @@ export function LungAnatomy() {
   return (
     <div className="lung-anatomy" style={{ position: "relative", width: "100%", height: "100%" }}>
       <Image
-        src="/realistic-lungs.png"
+        src="/realistic-lungs.webp"
         alt="Anatomically detailed pair of human lungs, breathing"
         fill
         style={{ 

@@ -9,7 +9,15 @@ export const metadata: Metadata = {
   },
   description:
     "Estudios clínicos pulmonares centrados en el paciente en Madison Heights, Michigan (área metropolitana de Detroit). Estudios de EPOC, asma, fibrosis pulmonar idiopática y bronquiectasias dirigidos por el neumólogo Dr. Franco Parodi.",
-  openGraph: { locale: "es_US" },
+  // Next.js replaces (does not merge) the root layout's openGraph object, so
+  // the shared share-image, site name, and type must be repeated here or
+  // every Spanish page loses its link-preview image.
+  openGraph: {
+    type: "website",
+    siteName: "Veritas Clinical Research",
+    locale: "es_US",
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Veritas Clinical Research" }],
+  },
 };
 
 /**

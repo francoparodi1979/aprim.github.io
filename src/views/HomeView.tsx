@@ -73,7 +73,7 @@ const T = {
     docAlt: "Dr. Franco Parodi, Principal Investigator at Veritas Clinical Research",
     pi: "◈ Principal investigator",
     education: "Education",
-    educationBody: "Universidad de San Martin de Porres, Lima, Peru · Henry Ford Hospital, Detroit — Internal Medicine Residency & Fellowship in Pulmonary Diseases and Critical Care Medicine",
+    educationBody: "Universidad de San Martín de Porres, Lima, Peru · Henry Ford Hospital, Detroit — Internal Medicine Residency & Fellowship in Pulmonary Diseases and Critical Care Medicine",
     memberships: "Memberships",
     membershipsBody: "Fellow of the American College of Chest Physicians · Member of the Association of Clinical Research Professionals",
     appointments: "Appointments",

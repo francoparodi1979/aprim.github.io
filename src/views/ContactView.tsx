@@ -44,7 +44,7 @@ const T = {
     directions: "Get directions ↗",
     browse: "◈ Or browse the studies",
     ctaH: <>See what&apos;s <em>open</em> right now.</>,
-    ctaBody: `Each study page lists eligibility, visit cadence, and compensation
+    ctaBody: `Each study page lists who can take part and what to expect
             — and a coordinator can tell you if you're a fit in one short
             phone call.`,
     seeActive: "See active studies →",
@@ -87,9 +87,9 @@ const T = {
     directions: "Cómo llegar ↗",
     browse: "◈ O vea los estudios",
     ctaH: <>Vea qué estudios están <em>abiertos</em> hoy.</>,
-    ctaBody: `Cada página de estudio indica los requisitos, la frecuencia de las
-            visitas y la compensación, y un coordinador puede decirle si usted
-            califica en una breve llamada.`,
+    ctaBody: `Cada página de estudio indica quién puede participar y qué
+            esperar, y un coordinador puede decirle si usted califica en una
+            breve llamada.`,
     seeActive: "Ver estudios activos →",
     forPatients: "Para pacientes",
   },
