@@ -1,29 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://veritasclinical.org";
 
-const inter = Inter({
-  subsets: ["latin"],
+// Fonts are self-hosted (src/app/fonts) so the build never depends on Google Fonts.
+const inter = localFont({
+  src: "./fonts/inter-latin-wght-normal.woff2",
   variable: "--font-inter",
   display: "swap",
-  weight: ["300", "400", "500", "600"],
+  weight: "300 600",
 });
 
-const fraunces = Fraunces({
-  subsets: ["latin"],
+const fraunces = localFont({
+  src: [
+    { path: "./fonts/fraunces-latin-wght-normal.woff2", weight: "300 400", style: "normal" },
+    { path: "./fonts/fraunces-latin-wght-italic.woff2", weight: "300 400", style: "italic" },
+  ],
   variable: "--font-fraunces",
   display: "swap",
-  weight: ["300", "400"],
-  style: ["normal", "italic"],
+  adjustFontFallback: "Times New Roman",
 });
 
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
+const jetbrains = localFont({
+  src: "./fonts/jetbrains-mono-latin-wght-normal.woff2",
   variable: "--font-jetbrains",
   display: "swap",
-  weight: ["400", "500"],
+  weight: "400 500",
 });
 
 export const metadata: Metadata = {
